@@ -1,0 +1,49 @@
+:root,
+[data-theme='DARK'] {
+  --bg-canvas: #0b0e11;
+  --bg-panel: #131722;
+  --bg-panel-elevated: #1e222d;
+  --bg-hover: #2a2e39;
+  --border-strong: #2a2e39;
+  --border-subtle: #1e222d;
+  --text-primary: #d1d4dc;
+  --text-muted: #787b86;
+  --accent-primary: #2962ff;
+  --accent-contrast: #ffffff;
+  --bull-color: #089981;
+  --bear-color: #f23645;
+}
+
+[data-theme='LIGHT'] {
+  --bg-canvas: #f8f9fd;
+  --bg-panel: #ffffff;
+  --bg-panel-elevated: #f0f3fa;
+  --bg-hover: #e0e3eb;
+  --border-strong: #d1d4dc;
+  --border-subtle: #e0e3eb;
+  --text-primary: #131722;
+  --text-muted: #6a6d78;
+  --accent-primary: #2962ff;
+  --accent-contrast: #ffffff;
+  --bull-color: #089981;
+  --bear-color: #f23645;
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+  border-radius: 0 !important;
+}
+
+html,
+body {
+  margin: 0;
+  padding: 0;
+  height: 100%;
+  background-color: var(--bg-canvas);
+  color: var(--text-primary);
+  font-family: -apple-system, BlinkMacSystemFont, 'Trebuchet MS', Roboto, Ubuntu, sans-serif;
+  font-size: 13px;
+  -webkit-font-smoothing: antialiased;
+}
