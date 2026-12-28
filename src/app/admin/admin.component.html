@@ -1,0 +1,130 @@
+<header class="top">
+  <a routerLink="/" class="brand"><img src="logo.png" alt="" width="28" height="28" />Zicon <span class="role">Admin</span></a>
+  <nav>
+    <a href="/admin" (click)="scrollTo('health', $event)">Health</a><a href="/admin" (click)="scrollTo('symbols', $event)">Symbols</a><a href="/admin" (click)="scrollTo('inbox', $event)">Inbox</a><a href="/admin" (click)="scrollTo('users', $event)">Users</a><a href="/admin" (click)="scrollTo('audit', $event)">Audit</a>
+  </nav>
+  <span class="grow"></span>
+  <a routerLink="/terminal" class="ghost">&larr; Terminal</a>
+  <button class="cta" (click)="purge()">Purge expired data</button>
+</header>
+
+<main>
+<div class="intro"><h1>Control room</h1><p>Watch system health, manage symbols, answer messages and look after users and plans.</p></div>
+@if (msg()) { <p class="flash ok" role="status">{{ msg() }}</p> }
+@if (err()) { <p class="flash bad" role="alert">{{ err() }}</p> }
+
+<section id="health">
+  <h2>System health</h2>
+  @if (health(); as h) {
+    <div class="grid">
+      <div class="tile"><span class="dot" [class.bad]="!h.redis_ok"></span>Redis <b [class.bad]="!h.redis_ok">{{ h.redis_ok ? 'OK' : 'DOWN' }}</b></div>
+      <div class="tile"><span class="dot" [class.bad]="!h.ingestor_leader"></span>Ingestor leader <b [class.bad]="!h.ingestor_leader">{{ h.ingestor_leader || 'none' }}</b></div>
+      <div class="tile">Redis memory <b>{{ h.redis_memory || '—' }}</b></div>
+      <div class="tile">Symbols <b>{{ h.rows.symbols }}</b></div>
+      <div class="tile">Users <b>{{ h.rows.users }}</b></div>
+      <div class="tile">Candles <b>{{ h.rows.candles }}</b></div>
+    </div>
+  }
+</section>
+
+<section id="symbols">
+  <h2>Symbols</h2>
+  <form class="add" (ngSubmit)="addSymbol()" #f="ngForm">
+    <select class="quote" name="qf" [ngModel]="quoteFilter()" (ngModelChange)="quoteFilter.set($event)" aria-label="Quote asset filter" title="Show pairs quoted in">
+      @for (q of quoteChoices; track q) { <option [value]="q">{{ q }}</option> }
+    </select>
+    <input name="ticker" list="binance-pairs" placeholder="Search or pick a pair, e.g. SOLUSDT" required autocomplete="off"
+           [ngModel]="form.ticker" (ngModelChange)="onTicker($event)" (focus)="loadCatalog()" aria-label="Ticker" />
+    <datalist id="binance-pairs">
+      @for (o of options(); track o.symbol) { <option [value]="o.symbol">{{ o.base }}/{{ o.quote }}</option> }
+    </datalist>
+    <input name="base" placeholder="Base" required [(ngModel)]="form.base_asset" aria-label="Base asset" />
+    <input name="quote" placeholder="Quote" required [(ngModel)]="form.quote_asset" aria-label="Quote asset" />
+    <input name="tick" placeholder="Tick size" required [(ngModel)]="form.tick_size" aria-label="Tick size" />
+    <input name="prec" type="number" min="0" max="12" required [(ngModel)]="form.price_precision" aria-label="Price decimals" title="Price decimals" />
+    <button type="submit" [disabled]="f.invalid">Add &amp; activate</button>
+  </form>
+  <p class="hint">
+    @switch (catalogState()) {
+      @case ('loading') { Loading Binance pairs… }
+      @case ('ready') { {{ options().length }} {{ quoteFilter() }} pairs available. Pick one and the pair, tick size and decimals fill in. }
+      @case ('failed') { Could not load the Binance list. You can still type a ticker and fill the fields by hand. }
+      @default { Click the ticker box to load Binance pairs. }
+    }
+    Adding a symbol starts the 24-hour backfill and live feed automatically.
+  </p>
+  <div class="tw" role="region" tabindex="0" aria-label="Symbols table"><table>
+    <tr><th>Ticker</th><th>Pair</th><th>Tick</th><th>Status</th><th></th></tr>
+    @for (s of symbols(); track s.id) {
+      <tr>
+        <td><b>{{ s.ticker }}</b></td>
+        <td>{{ s.base_asset }}/{{ s.quote_asset }}</td>
+        <td>{{ s.tick_size }}</td>
+        <td>
+          @if (s.delisted_at) { <span class="pill off">delisted</span> }
+          @else if (s.is_active) { <span class="pill on">active</span> }
+          @else { <span class="pill">disabled</span> }
+        </td>
+        <td class="acts">
+          @if (!s.delisted_at) {
+            <button (click)="toggleSymbol(s)">{{ s.is_active ? 'Disable' : 'Enable' }}</button>
+            <button class="danger" (click)="delist(s)">Delist</button>
+          }
+        </td>
+      </tr>
+    } @empty { <tr><td colspan="5" class="none">No symbols yet.</td></tr> }
+  </table></div>
+  <app-pager [page]="pg.symbols().page" [size]="pg.symbols().size" [total]="pg.symbols().count" (pageChange)="setPage('symbols', $event)" (sizeChange)="setSize('symbols', $event)" />
+</section>
+
+<section id="inbox">
+  <h2>Contact inbox
+    <span class="tabs">
+      <button [class.on]="onlyOpen()" (click)="setFilter(true)">Open</button>
+      <button [class.on]="!onlyOpen()" (click)="setFilter(false)">All</button>
+    </span>
+  </h2>
+  <div class="tw" role="region" tabindex="0" aria-label="Contact messages table"><table>
+    <tr><th>When</th><th>From</th><th>Subject</th><th></th></tr>
+    @for (m of messages(); track m.id) {
+      <tr [class.done]="m.handled">
+        <td>{{ m.created_at.slice(0, 16).replace('T', ' ') }}</td>
+        <td>{{ m.name }} &lt;{{ m.email }}&gt;</td>
+        <td><button type="button" class="link" [attr.aria-expanded]="openMessage() === m.id" (click)="toggleMessage(m.id)">{{ m.subject || '(no subject)' }}</button></td>
+        <td class="acts">
+          <button (click)="markHandled(m, !m.handled)">{{ m.handled ? 'Reopen' : 'Mark handled' }}</button>
+        </td>
+      </tr>
+      @if (openMessage() === m.id) {
+        <tr class="body"><td colspan="4"><pre>{{ m.message }}</pre><a class="link" href="mailto:{{ m.email }}">Reply by email</a></td></tr>
+      }
+    } @empty { <tr><td colspan="4" class="none">{{ onlyOpen() ? 'No open messages.' : 'No messages.' }}</td></tr> }
+  </table></div>
+  <app-pager [page]="pg.messages().page" [size]="pg.messages().size" [total]="pg.messages().count" (pageChange)="setPage('messages', $event)" (sizeChange)="setSize('messages', $event)" />
+</section>
+
+<section id="users">
+  <h2>Users</h2>
+  <div class="tw" role="region" tabindex="0" aria-label="Users table"><table>
+    <tr><th>Email</th><th>Role</th><th>Plan</th><th></th></tr>
+    @for (u of users(); track u.id) {
+      <tr>
+        <td>{{ u.email }}</td><td>{{ u.role }}</td><td>{{ u.tier }}</td>
+        <td class="acts"><button (click)="setTier(u, u.tier === 'PRO' ? 'FREE' : 'PRO')">Make {{ u.tier === 'PRO' ? 'FREE' : 'PRO' }}</button></td>
+      </tr>
+    }
+  </table></div>
+  <app-pager [page]="pg.users().page" [size]="pg.users().size" [total]="pg.users().count" (pageChange)="setPage('users', $event)" (sizeChange)="setSize('users', $event)" />
+</section>
+
+<section id="audit">
+  <h2>Audit log</h2>
+  <div class="tw" role="region" tabindex="0" aria-label="Audit log table"><table>
+    <tr><th>When</th><th>Actor</th><th>Action</th><th>Target</th></tr>
+    @for (a of audit(); track a.id) {
+      <tr><td>{{ a.created_at.slice(0, 19).replace('T', ' ') }}</td><td>{{ a.actor }}</td><td>{{ a.action }}</td><td>{{ a.target_id }}</td></tr>
+    }
+  </table></div>
+  <app-pager [page]="pg.audit().page" [size]="pg.audit().size" [total]="pg.audit().count" (pageChange)="setPage('audit', $event)" (sizeChange)="setSize('audit', $event)" />
+</section>
+</main>

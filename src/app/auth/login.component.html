@@ -1,0 +1,97 @@
+<div class="page">
+  <aside class="brand-panel">
+    <a routerLink="/" class="logo"><img src="logo.png" alt="" width="34" height="34" />Zicon</a>
+    <div class="pitch">
+      <h2>Your charts, ready when you are.</h2>
+      <ul>
+        <li>Live Binance candles, as they form</li>
+        <li>Trend lines, levels and Fibonacci that stay put</li>
+        <li>Watchlists and layouts saved to your account</li>
+      </ul>
+      <svg class="plot" viewBox="0 0 380 210" aria-hidden="true">
+        <defs>
+          <pattern id="lg" width="26" height="26" patternUnits="userSpaceOnUse"><path d="M26 0H0V26" class="gl" /></pattern>
+          <linearGradient id="lt" x1="0" x2="1"><stop offset="0" stop-color="#0ea5e9" /><stop offset="1" stop-color="#34d399" /></linearGradient>
+        </defs>
+        <rect width="380" height="210" fill="url(#lg)" />
+        @for (c of candles; track c.i) {
+          <g class="c" [class.up]="c.up" [style.animation-delay.ms]="150 + c.i * 60">
+            <line [attr.x1]="c.x" [attr.x2]="c.x" [attr.y1]="c.wt" [attr.y2]="c.wb" />
+            <rect [attr.x]="c.x - 6" [attr.y]="c.top" width="12" [attr.height]="c.h" rx="1" />
+          </g>
+        }
+        <path class="trend" d="M24 150 L 348 52" pathLength="1" />
+        <g class="hd"><line x1="24" x2="24" y1="136" y2="164" /><circle cx="24" cy="150" r="4" /></g>
+        <g class="hd h2"><line x1="348" x2="348" y1="38" y2="66" /><circle cx="348" cy="52" r="4" /></g>
+      </svg>
+    </div>
+    <p class="fine">Charts only. Zicon never places orders for you.</p>
+  </aside>
+
+  <main class="form-panel">
+    <a routerLink="/" class="back-btn"><svg viewBox="0 0 16 16" width="14" height="14" aria-hidden="true"><path d="M10 3 5 8l5 5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>Back to home</a>
+    <form class="card" (ngSubmit)="submit()" novalidate>
+      <div class="tabs" role="tablist">
+        <button type="button" role="tab" [attr.aria-selected]="mode() === 'login'"
+                [class.on]="mode() === 'login'" (click)="setMode('login')">Sign in</button>
+        <button type="button" role="tab" [attr.aria-selected]="mode() === 'register'"
+                [class.on]="mode() === 'register'" (click)="setMode('register')">Create account</button>
+      </div>
+
+      <h1>{{ mode() === 'login' ? 'Welcome back' : 'Create your free account' }}</h1>
+      <p class="sub">{{ mode() === 'login' ? 'Sign in to open your terminal.' : 'It takes less than a minute.' }}</p>
+
+      <label for="email">Email</label>
+      <input id="email" name="email" type="email" inputmode="email" autocomplete="username"
+             [(ngModel)]="email" [class.bad]="submitted() && emailError" placeholder="you@example.com"
+             [attr.aria-invalid]="submitted() && !!emailError" />
+      @if (submitted() && emailError) { <span class="field-err">{{ emailError }}</span> }
+
+      <div class="pw-label">
+        <label for="password">Password</label>
+        @if (mode() === 'login') { <a routerLink="/forgot-password" class="forgot">Forgot password?</a> }
+      </div>
+      <div class="pw">
+        <input id="password" name="password" [type]="showPw() ? 'text' : 'password'"
+               [attr.autocomplete]="mode() === 'login' ? 'current-password' : 'new-password'"
+               [ngModel]="password" (ngModelChange)="onPasswordInput($event)"
+               [class.bad]="submitted() && passwordError"
+               [attr.aria-invalid]="submitted() && !!passwordError"
+               [placeholder]="mode() === 'login' ? 'Your password' : 'At least 8 characters'" />
+        <button type="button" class="eye" (click)="showPw.set(!showPw())"
+                [attr.aria-label]="showPw() ? 'Hide password' : 'Show password'">{{ showPw() ? 'Hide' : 'Show' }}</button>
+      </div>
+      @if (submitted() && passwordError) { <span class="field-err">{{ passwordError }}</span> }
+
+      @if (mode() === 'register') {
+        <div class="meter" aria-live="polite">
+          <div class="bars">
+            @for (i of [1, 2, 3, 4]; track i) { <span [class.fill]="score() >= i" [attr.data-s]="score()"></span> }
+          </div>
+          <small>{{ password ? scoreLabel() : 'Use a mix of letters, numbers and symbols.' }}</small>
+        </div>
+
+        <label for="confirm">Confirm password</label>
+        <input id="confirm" name="confirm" [type]="showPw() ? 'text' : 'password'" autocomplete="new-password"
+               [(ngModel)]="confirm" [class.bad]="submitted() && confirmError" placeholder="Repeat your password" />
+        @if (submitted() && confirmError) { <span class="field-err">{{ confirmError }}</span> }
+      }
+
+      @if (error()) { <div class="banner" role="alert">{{ error() }}</div> }
+
+      <button class="submit" type="submit" [disabled]="busy()">
+        @if (busy()) { <span class="spin"></span> }
+        {{ busy() ? 'Please wait…' : mode() === 'login' ? 'Sign in' : 'Create account' }}
+      </button>
+
+      <p class="switch">
+        @if (mode() === 'login') { New to Zicon? <button type="button" class="linkbtn" (click)="setMode('register')">Create an account</button> }
+        @else { Already registered? <button type="button" class="linkbtn" (click)="setMode('login')">Sign in</button> }
+      </p>
+      <p class="help">Need help? <a routerLink="/" fragment="contact">Contact us</a>.</p>
+      @if (mode() === 'register') {
+        <p class="terms">Market data may be delayed. Nothing here is financial advice.</p>
+      }
+    </form>
+  </main>
+</div>

@@ -1,0 +1,45 @@
+<section class="wl">
+  <header>
+    <h3>Watchlist</h3>
+    <span class="count">{{ store.tickers().length }}</span>
+  </header>
+
+  <div class="search">
+    <input placeholder="Add symbol (e.g. BTC)" [ngModel]="query" (ngModelChange)="onQuery($event)"
+           aria-label="Search symbols" />
+    @if (results().length) {
+      <ul class="results">
+        @for (r of results(); track r) {
+          <li><button type="button" (click)="add(r)">＋ {{ r }}</button></li>
+        }
+      </ul>
+    } @else if (query && !searching()) {
+      <div class="none">No matching symbols.</div>
+    }
+  </div>
+
+  @if (store.error()) { <div class="err" role="alert">{{ store.error() }}</div> }
+
+  <ul class="rows">
+    @for (t of store.tickers(); track t) {
+      @let row = rows()[t];
+      <li [class.active]="t === active()" [class.up]="row?.flash === 'up'" [class.down]="row?.flash === 'down'">
+        <button type="button" class="main" (click)="pick.emit(t)">
+          <span class="sym">{{ t }}</span>
+          <span class="px">{{ fmt(row?.quote?.last) }}</span>
+          <span class="chg" [class.pos]="(row?.quote?.changePct ?? 0) > 0" [class.neg]="(row?.quote?.changePct ?? 0) < 0">
+            {{ row?.quote ? ((row!.quote!.changePct > 0 ? '+' : '') + row!.quote!.changePct.toFixed(2) + '%') : '' }}
+          </span>
+        </button>
+        <span class="acts">
+          <button type="button" title="Move up" (click)="store.move(t, -1)">▲</button>
+          <button type="button" title="Move down" (click)="store.move(t, 1)">▼</button>
+          <button type="button" title="Remove" (click)="store.remove(t)">✕</button>
+        </span>
+      </li>
+    } @empty {
+      @if (store.ready()) { <li class="empty">Your watchlist is empty. Search above to add symbols.</li> }
+      @else { <li class="empty">Loading…</li> }
+    }
+  </ul>
+</section>

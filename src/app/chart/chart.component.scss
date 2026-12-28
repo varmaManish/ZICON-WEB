@@ -1,0 +1,105 @@
+:host { display: block; height: 100vh; }
+
+.terminal {
+  display: grid;
+  grid-template: 'top top top' 44px 'verify verify verify' auto 'tools chart panel' 1fr / 48px 1fr 280px;
+  height: 100%;
+  background: var(--bg);
+  color: var(--text);
+  font: 13px system-ui, sans-serif;
+}
+
+.topbar {
+  grid-area: top;
+  display: flex; align-items: center; gap: 12px;
+  padding: 0 12px; border-bottom: 1px solid var(--border);
+  .symbol { font-size: 15px; }
+  .spacer { flex: 1; }
+}
+
+.brand-mark { display: inline-flex; img { display: block; } }
+.tfs { display: flex; gap: 2px; }
+.tf-select, .wl-toggle { display: none; } /* phone-only controls, enabled in the media query below */
+.tf-select { background: var(--surface); color: var(--strong); border: 1px solid var(--border); border-radius: 4px; padding: 6px; font: inherit; }
+.backdrop { display: none; }
+
+.ind-wrap { position: relative; }
+.ind-btn .n { background: var(--accent); color: var(--on-accent); border-radius: 9px; padding: 0 6px; font-size: 11px; margin-left: 4px; }
+.ind-pop {
+  position: absolute; top: 36px; left: 0; z-index: 30; width: 250px; padding: 10px;
+  background: var(--surface); border: 1px solid var(--border); border-radius: 8px; box-shadow: 0 10px 24px #000a;
+  .ind-add { display: flex; gap: 6px; }
+  select, input { background: var(--bg); color: var(--strong); border: 1px solid var(--border); border-radius: 4px; padding: 6px; font: inherit; }
+  input { width: 70px; }
+  .ind-add button { background: var(--accent); color: var(--on-accent); }
+  ul { list-style: none; margin: 10px 0 0; padding: 0; }
+  li { display: flex; justify-content: space-between; align-items: center; padding: 4px 2px; &.none { color: var(--muted); } }
+}
+
+/* sits in its own grid row under the top bar, so it never covers the chart or the watchlist */
+.verify {
+  grid-area: verify; padding: 6px 14px; font-size: 13px;
+  background: var(--warn-bg); color: var(--warn-fg); display: flex; gap: 10px; align-items: center; flex-wrap: wrap;
+  button { color: var(--warn-fg); text-decoration: underline; padding: 2px 6px; }
+}
+
+button {
+  background: transparent; color: inherit; border: 0; border-radius: 4px;
+  padding: 6px 9px; cursor: pointer; font: inherit;
+  &:hover:not(:disabled) { background: var(--border); }
+  &.on { background: var(--accent-soft); color: var(--accent-text); }
+  &:disabled { opacity: 0.35; cursor: default; }
+  &.link { color: var(--muted); }
+}
+
+.badge {
+  font-size: 11px; padding: 2px 8px; border-radius: 10px; background: var(--border); color: var(--muted2);
+  &.tier { background: var(--accent-soft); color: var(--accent-text); }
+}
+
+.tools {
+  grid-area: tools;
+  display: flex; flex-direction: column; align-items: center; gap: 4px;
+  padding: 8px 0; border-right: 1px solid var(--border);
+  button { width: 36px; height: 36px; font-size: 17px; padding: 0; }
+  hr { width: 24px; border: 0; border-top: 1px solid var(--border); margin: 6px 0; }
+  input[type='color'] { width: 28px; height: 28px; border: 0; background: none; padding: 0; cursor: pointer; }
+}
+
+.panel { grid-area: panel; min-height: 0; overflow: hidden; }
+@media (max-width: 900px) {
+  .terminal { grid-template: 'top top' 44px 'verify verify' auto 'tools chart' 1fr / 48px 1fr; }
+  /* watchlist becomes a drawer opened with the ☰ button */
+  .panel {
+    position: fixed; top: 44px; right: 0; bottom: 0; width: min(86vw, 320px); z-index: 40;
+    transform: translateX(100%); transition: transform 0.2s ease; box-shadow: -8px 0 24px #000a;
+    &.open { transform: none; }
+  }
+  .backdrop { display: block; position: fixed; inset: 44px 0 0 0; background: #0008; z-index: 39; }
+  .wl-toggle { display: inline-block; font-size: 18px; }
+}
+/* phones: everything in the top bar must fit 360-390px without sideways scrolling */
+@media (max-width: 720px) {
+  .topbar { gap: 6px; padding: 0 6px; overflow-x: auto; scrollbar-width: none; }
+  .topbar .symbol { font-size: 14px; }
+  .tfs { display: none; }
+  .tf-select { display: inline-block; }
+  /* hide the word visually but keep it in the button's accessible name */
+  .ind-btn .lbl { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+  .ind-pop { position: fixed; top: 48px; left: 8px; right: 8px; width: auto; }
+}
+
+.chart-wrap { grid-area: chart; position: relative; min-width: 0; min-height: 0; }
+.chart { position: absolute; inset: 0; }
+
+.loading, .toast {
+  position: absolute; z-index: 5; padding: 6px 12px; border-radius: 4px; background: var(--surface-a);
+}
+.loading { top: 10px; left: 10px; color: var(--muted); }
+.hint { position: absolute; z-index: 4; top: 10px; left: 50%; transform: translateX(-50%); max-width: 90%; padding: 6px 12px;
+  border-radius: 4px; background: var(--surface-a); color: var(--muted2); font-size: 12px; text-align: center; pointer-events: none; }
+.toast { bottom: 16px; left: 50%; transform: translateX(-50%); border: 1px solid var(--down); color: var(--danger-text); }
+
+.fs-btn { font-size: 18px; line-height: 1; padding: 6px 10px; }
+
+.help-link { color: var(--muted); padding: 6px 9px; &:hover { color: var(--strong); } }

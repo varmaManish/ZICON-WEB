@@ -1,0 +1,81 @@
+<div class="terminal">
+  <header class="topbar">
+    <a routerLink="/" class="brand-mark" title="Zicon home"><img src="logo.png" alt="Zicon" width="26" height="26" /></a>
+    <strong class="symbol">{{ symbol() }}</strong>
+    <div class="tfs">
+      @for (tf of timeframes(); track tf) {
+        <button [class.on]="tf === timeframe()" (click)="timeframe.set(tf)">{{ tf }}</button>
+      }
+    </div>
+    <select class="tf-select" aria-label="Timeframe" [ngModel]="timeframe()" (ngModelChange)="timeframe.set($event)">
+      @for (tf of timeframes(); track tf) { <option [value]="tf">{{ tf }}</option> }
+    </select>
+    <div class="ind-wrap">
+      <button class="ind-btn" [class.on]="showIndicators()" (click)="showIndicators.set(!showIndicators())">
+        ƒx<span class="lbl"> Indicators</span> @if (indicators().length) { <span class="n">{{ indicators().length }}</span> }
+      </button>
+      @if (showIndicators()) {
+        <div class="ind-pop" (click)="$event.stopPropagation()">
+          <div class="ind-add">
+            <select [(ngModel)]="newType" aria-label="Indicator type">
+              <option value="SMA">SMA</option><option value="EMA">EMA</option><option value="RSI">RSI</option>
+            </select>
+            <input type="number" min="1" max="500" [(ngModel)]="newPeriod" aria-label="Period" />
+            <button (click)="addIndicator()">Add</button>
+          </div>
+          <ul>
+            @for (ind of indicators(); track $index) {
+              <li><span>{{ indicatorLabel(ind) }}</span><button title="Remove" (click)="removeIndicator($index)">✕</button></li>
+            } @empty { <li class="none">No indicators yet.</li> }
+          </ul>
+        </div>
+      }
+    </div>
+    <button class="wl-toggle" aria-label="Watchlist" [class.on]="showPanel()" (click)="showPanel.set(!showPanel())">☰</button>
+    <span class="spacer"></span>
+    <button class="fs-btn" type="button" (click)="toggleFullscreen()" [class.on]="fullscreen()"
+            [attr.aria-pressed]="fullscreen()" [attr.aria-label]="fullscreen() ? 'Exit full screen' : 'Full screen'"
+            [title]="fullscreen() ? 'Exit full screen (F)' : 'Full screen (F)'">{{ fullscreen() ? '⤡' : '⤢' }}</button>
+    @if (mock) { <span class="badge">MOCK DATA</span> }
+    @if (auth.user(); as u) {
+      <span class="badge tier">{{ u.tier }}</span>
+      @if (auth.isAdmin()) { <button class="link" (click)="goAdmin()">Admin</button> }
+      <a class="link help-link" routerLink="/" fragment="contact" title="Need help? Contact us">Help</a>
+      <button class="link" (click)="auth.logout()">Logout</button>
+    }
+  </header>
+
+  @if (auth.user(); as u) {
+    @if (!u.email_verified_at) {
+      <div class="verify">
+        Verify your email to enable live data.
+        <button class="link" (click)="resend()">Resend link</button>
+      </div>
+    }
+  }
+
+  <aside class="tools">
+    @for (t of tools; track t.id) {
+      <button [class.on]="activeTool() === t.id" [title]="t.label" [attr.aria-label]="t.label" [attr.aria-pressed]="activeTool() === t.id" (click)="pick(t.id)"><span aria-hidden="true">{{ t.icon }}</span></button>
+    }
+    <hr />
+    <input type="color" [ngModel]="color" (ngModelChange)="setColor($event)" title="Drawing color" aria-label="Drawing color" />
+    <button title="Undo (Ctrl+Z)" aria-label="Undo" (click)="undo()">↶</button>
+    <button title="Redo (Ctrl+Shift+Z)" aria-label="Redo" (click)="redo()">↷</button>
+    <button title="Delete selected (Del)" aria-label="Delete selected drawing" [disabled]="!selected()" (click)="deleteSelected()">🗑</button>
+    <button title="Remove all drawings" aria-label="Remove all drawings" (click)="clearAll()">✕</button>
+  </aside>
+
+  @if (showPanel()) { <div class="backdrop" (click)="showPanel.set(false)"></div> }
+  <app-watchlist-panel class="panel" [class.open]="showPanel()" [active]="symbol()"
+                       (pick)="symbol.set($event); showPanel.set(false)" />
+
+  <main class="chart-wrap">
+    <div #host class="chart"></div>
+    @if (loading()) { <div class="loading" role="status">Loading…</div> }
+    @if (!loading() && barCount() > 0 && barCount() < 20) {
+      <div class="hint" role="note">Only {{ barCount() }} {{ barCount() === 1 ? 'bar' : 'bars' }} of history: data is kept for about 24 hours, so long timeframes show little.</div>
+    }
+    @if (notice()) { <div class="toast" role="alert">{{ notice() }}</div> }
+  </main>
+</div>

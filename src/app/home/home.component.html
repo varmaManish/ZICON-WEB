@@ -1,0 +1,180 @@
+<nav class="nav">
+  <a class="brand" href="#top"><img src="logo.png" alt="" width="30" height="30" />Zicon</a>
+  <span class="grow"></span>
+  <a href="#features">Features</a>
+  <a href="#plans">Plans</a>
+  <a href="#standing">Where we stand</a>
+  <a href="#faq">FAQ</a>
+  <a href="#contact">Contact</a>
+  <a routerLink="/login" class="ghost">Log in</a>
+  <a routerLink="/terminal" class="cta">Open terminal</a>
+</nav>
+
+<main>
+<header id="top" class="hero">
+  <div class="hero-copy">
+    <h1>Chart the market <em>the way you'd draw it.</em></h1>
+    <p class="sub">Live candles, trend lines and Fibonacci tools, with layouts that are still there when you come back.</p>
+    <div class="actions">
+      <a routerLink="/terminal" class="cta big">Open the terminal</a>
+      <a routerLink="/login" [queryParams]="{ mode: 'register' }" class="ghost big">Create free account</a>
+    </div>
+  </div>
+  <figure class="plot" aria-hidden="true">
+    <svg viewBox="0 0 740 380">
+      <defs>
+        <pattern id="g" width="38" height="38" patternUnits="userSpaceOnUse"><path d="M38 0H0V38" class="gl" /></pattern>
+        <linearGradient id="tr" x1="0" x2="1"><stop offset="0" stop-color="#0ea5e9" /><stop offset="1" stop-color="#34d399" /></linearGradient>
+      </defs>
+      <rect width="740" height="380" fill="url(#g)" />
+      @for (c of candles; track c.i) {
+        <g class="candle" [class.up]="c.up" [style.animation-delay.ms]="200 + c.i * 70">
+          <line [attr.x1]="c.x" [attr.x2]="c.x" [attr.y1]="c.wt" [attr.y2]="c.wb" />
+          <rect [attr.x]="c.x - 9" [attr.y]="c.top" width="18" [attr.height]="c.h" rx="1.5" />
+        </g>
+      }
+      <path class="trend" d="M38 318 L 668 78" pathLength="1" />
+      <g class="handle" style="animation-delay:1.7s"><line x1="38" x2="38" y1="296" y2="340" /><circle cx="38" cy="318" r="5" /></g>
+      <g class="handle" style="animation-delay:1.9s"><line x1="668" x2="668" y1="56" y2="100" /><circle cx="668" cy="78" r="5" /></g>
+      <g class="flag" style="animation-delay:2.2s"><rect x="632" y="30" width="86" height="22" rx="3" /><text x="675" y="45" text-anchor="middle">BTCUSDT</text></g>
+    </svg>
+  </figure>
+</header>
+
+<section id="what" class="block what">
+  <div class="what-head">
+    <h2>One terminal, from tick to saved layout</h2>
+    <p class="lead">See the market as it moves, mark up what matters, and come back to the same setup tomorrow.</p>
+  </div>
+  <ol class="trace reveal">
+    <li>
+      <span class="tag">Tick</span>
+      <h3>Streamed the moment it prints</h3>
+      <p>Live Binance prices reach your chart as they happen, so the candle you are watching is the one that is forming now.</p>
+    </li>
+    <li>
+      <span class="tag">Window</span>
+      <h3>A full day of history, always</h3>
+      <p>Scroll back through the last 24 hours of candles whenever you need context for the move you are looking at.</p>
+    </li>
+    <li>
+      <span class="tag">Layout</span>
+      <h3>Your setup comes back</h3>
+      <p>Symbol, timeframe, indicators, drawings and watchlists are saved per account and restored on any device you sign in from.</p>
+    </li>
+  </ol>
+</section>
+
+<section id="features" class="block">
+  <h2>Everything you need to read a chart</h2>
+  <div class="grid feat">
+    @for (f of features; track f.title) {
+      <article class="card reveal" [class.wide]="f.wide" [style.transition-delay.ms]="$index * 70">
+        <div class="icon">{{ f.icon }}</div>
+        <h3>{{ f.title }} @if (!f.ready) { <span class="soon">coming soon</span> }</h3>
+        <p>{{ f.text }}</p>
+
+        @switch (f.icon) {
+          @case ('DRAW') {
+            <svg class="viz draw" viewBox="0 0 240 60" aria-hidden="true">
+              <path class="ln" d="M14 48 L 226 12" pathLength="1" />
+              <g class="hd"><line x1="14" x2="14" y1="38" y2="58" /><circle cx="14" cy="48" r="4" /></g>
+              <g class="hd h2"><line x1="226" x2="226" y1="2" y2="22" /><circle cx="226" cy="12" r="4" /></g>
+            </svg>
+          }
+          @case ('WATCH') {
+            <div class="viz wl" aria-hidden="true">
+              <div><span>BTCUSDT</span><b class="tick a">64,210.5</b></div>
+              <div><span>ETHUSDT</span><b class="tick b">3,402.1</b></div>
+            </div>
+          }
+        }
+        @if (f.chips.length) {
+          <ul class="chips" [class.cycle]="f.icon === 'TIME'">@for (c of f.chips; track c) { <li [class.pro]="c.includes('Pro')">{{ c }}</li> }</ul>
+        }
+        @if (f.wide) {
+          <svg class="spark" viewBox="0 0 300 80" preserveAspectRatio="none" aria-hidden="true">
+            <g transform="translate(0,-12) scale(.43,.3)">
+            @for (c of candles; track c.i) {
+              <g [class.up]="c.up"><line [attr.x1]="c.x" [attr.x2]="c.x" [attr.y1]="c.wt" [attr.y2]="c.wb" />
+              <rect [attr.x]="c.x - 9" [attr.y]="c.top" width="18" [attr.height]="c.h" /></g>
+            }
+            </g>
+          </svg>
+        }
+      </article>
+    }
+  </div>
+</section>
+
+<section id="plans" class="block">
+  <h2>Plans</h2>
+  <div class="plans">
+    @for (p of plans; track p.name) {
+      <article class="plan" [class.pro]="p.name === 'Pro'">
+        <h3>{{ p.name }}</h3>
+        <div class="price">{{ p.price }}</div>
+        @if (p.note) { <p class="note">{{ p.note }}</p> }
+        <ul>@for (r of p.rows; track r) { <li>{{ r }}</li> }</ul>
+      </article>
+    }
+  </div>
+</section>
+
+<section id="standing" class="block">
+  <h2>Where we stand — honestly</h2>
+  <p class="lead small">
+    We're a young product. Here is what we do well today, and what we don't do yet.
+  </p>
+  <ul class="honest">
+    @for (h of honest; track h.text) {
+      <li [class.ok]="h.ok" [class.no]="!h.ok"><span>{{ h.ok ? '✔' : '✖' }}</span> {{ h.text }}</li>
+    }
+  </ul>
+</section>
+
+<section id="faq" class="block faq">
+  <h2>Frequently asked questions</h2>
+  <div class="qa-list">
+      <details class="qa"><summary>How much is Pro?</summary><p>Pro is $5, and the price is negotiable. Contact us to agree on a price and upgrade your account.</p></details>
+      <details class="qa"><summary>I need help. Who do I contact?</summary><p>Contact us. Send a message from the Contact section on the home page. We read every message and will do our best to help you.</p></details>
+      <details class="qa"><summary>Is Zicon free?</summary><p>Yes. The Free plan costs nothing and includes live charts, drawing tools, indicators, a watchlist and a saved layout. Pro adds more watchlists, unlimited drawings and layouts, and 4h and 1-second candles.</p></details>
+      <details class="qa"><summary>Which markets can I chart?</summary><p>Zicon shows live crypto prices from Binance spot markets, such as BTCUSDT and ETHUSDT. Other markets are not available yet.</p></details>
+      <details class="qa"><summary>How much history does the chart keep?</summary><p>Each chart keeps the last 24 hours of candles. Scroll back to review them. Charts on 4h have few bars because of this.</p></details>
+      <details class="qa"><summary>Which timeframes are available?</summary><p>Free accounts get 1m, 5m, 15m and 1h. Pro accounts also get 4h and 1-second candles.</p></details>
+      <details class="qa"><summary>Which drawing tools and indicators are included?</summary><p>You can draw horizontal lines, trend lines and Fibonacci retracements, and add SMA, EMA and an RSI strip.</p></details>
+      <details class="qa"><summary>Can I place trades on Zicon?</summary><p>No. Zicon is for charting only. It does not place orders or connect to a broker.</p></details>
+  </div>
+</section>
+
+<section id="contact" class="block contact">
+  <div class="contact-copy">
+    <h2>Need help? Contact us.</h2>
+    <p class="lead small">For any assistance, from sign-in problems to upgrading to Pro, send us a message. We read every message and will do our best to help you.</p>
+  </div>
+  <div class="contact-form">
+  @if (status() === 'sent') {
+    <p class="okmsg">Thanks — your message was received. We'll get back to you by email.</p>
+  } @else {
+    <form (ngSubmit)="send()" #f="ngForm" class="form">
+      <input name="name" [(ngModel)]="form.name" placeholder="Your name" required maxlength="120" autocomplete="name" />
+      <input name="email" type="email" [(ngModel)]="form.email" placeholder="Email" required autocomplete="email" />
+      <input name="subject" [(ngModel)]="form.subject" placeholder="Subject (optional)" maxlength="160" />
+      <textarea name="message" [(ngModel)]="form.message" rows="5" placeholder="How can we help?"
+                required minlength="10" maxlength="4000"></textarea>
+      <input class="hp" name="website" [(ngModel)]="form.website" tabindex="-1" autocomplete="off" aria-hidden="true" />
+      @if (status() === 'error') { <p class="err">{{ error() }}</p> }
+      <button type="submit" [disabled]="status() === 'sending'">
+        {{ status() === 'sending' ? 'Sending…' : 'Send message' }}
+      </button>
+    </form>
+  }
+  </div>
+</section>
+
+</main>
+
+<footer class="foot">
+  <p class="help">Need assistance? <a routerLink="/" fragment="contact">Contact us</a> and we will do our best to help.</p>
+  <p>© Zicon. Market data is provided by Binance and may be delayed. Nothing here is financial advice.</p>
+</footer>

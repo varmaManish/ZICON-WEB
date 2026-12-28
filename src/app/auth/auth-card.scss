@@ -1,0 +1,28 @@
+:host { display: grid; place-items: center; min-height: 100vh; background: var(--bg); color: var(--text); font: 14px/1.5 system-ui, sans-serif; padding: 24px; }
+a { color: var(--accent-text); text-decoration: none; cursor: pointer; &:hover { text-decoration: underline; } }
+main { width: 100%; max-width: 400px; }
+.card { width: 100%; max-width: 400px; display: flex; flex-direction: column; gap: 6px; }
+.back { font-size: 12px; color: var(--muted); margin-bottom: 8px; display: inline-block; padding: 8px 0; }
+@media (max-width: 800px) { input[type='email'], input[type='password'], input[type='text'] { font-size: 16px; } }
+h1 { font-size: 24px; color: var(--strong); margin: 8px 0 0; }
+.sub { color: var(--muted); margin: 0 0 8px; }
+.ok { padding: 12px; border-radius: 8px; background: var(--ok-bg); color: var(--ok-fg); margin: 8px 0; }
+label { margin-top: 10px; font-size: 12px; color: var(--muted2); &.chk { display: flex; gap: 8px; align-items: center; cursor: pointer; } }
+input[type='email'], input[type='password'], input[type='text'] {
+  width: 100%; padding: 11px 12px; border-radius: 6px; border: 1px solid var(--border); background: var(--surface); color: var(--strong); font: inherit; outline: none;
+  &:focus { border-color: var(--accent); box-shadow: 0 0 0 3px var(--accent-soft); }
+}
+.banner { margin-top: 10px; padding: 10px 12px; border-radius: 6px; background: var(--danger-bg); color: var(--danger-text); border: 1px solid var(--down)66; }
+button, .btn { margin-top: 14px; padding: 12px; border: 0; border-radius: 6px; background: var(--accent); color: var(--on-accent) !important; font: inherit; font-weight: 600; cursor: pointer; text-align: center;
+  &:disabled { opacity: .6; cursor: default; } &:hover:not(:disabled) { background: var(--accent-hover); text-decoration: none; } }
+.meter { margin-top: 6px;
+  .bars { display: grid; grid-template-columns: repeat(4, 1fr); gap: 4px; span { height: 4px; border-radius: 2px; background: var(--border);
+    &.fill[data-s='1'] { background: var(--down); } &.fill[data-s='2'] { background: #ffa726; } &.fill[data-s='3'] { background: #9ccc65; } &.fill[data-s='4'] { background: var(--up); } } }
+  small { color: var(--muted); font-size: 12px; } }
+
+/* proper back button: bordered pill with an arrow, same on sign-in, forgot and reset pages */
+.back-btn { display: inline-flex; align-items: center; gap: 8px; align-self: flex-start; padding: 8px 14px 8px 10px; margin-bottom: 10px;
+  border: 1px solid var(--border); border-radius: 999px; background: var(--surface); color: var(--text); font-weight: 500; font-size: 13px; text-decoration: none;
+  transition: border-color .15s, color .15s, transform .15s;
+  svg { transition: transform .15s; }
+  &:hover { border-color: var(--accent); color: var(--accent-text); text-decoration: none; svg { transform: translateX(-2px); } } }
