@@ -35,7 +35,7 @@ export class HomeComponent implements AfterViewInit, OnDestroy {
   readonly features = [
     { icon: 'LIVE', title: 'Candles that move with the market', text: 'Watch each candle form in real time and scroll back through recent history without leaving the chart.', ready: true, chips: [] as string[], wide: true },
     { icon: 'DRAW', title: 'Mark up your levels', text: 'Draw horizontal lines, trend lines and Fibonacci retracements. Drag to adjust, undo a mistake, pick your own colors.', ready: true, chips: [] as string[], wide: false },
-    { icon: 'TIME', title: 'Switch timeframes in a click', text: 'Move from a quick scalp view to the bigger picture.', ready: true, chips: ['1m', '5m', '15m', '1h', '4h Pro', '1s Pro'], wide: false },
+    { icon: 'TIME', title: 'Switch timeframes in a click', text: 'Move from a quick scalp view to the bigger picture.', ready: true, chips: ['1m', '3m', '5m', '15m', '30m', '1h', '2h Pro', '4h Pro', '1s Pro'], wide: false },
     { icon: 'STUDY', title: 'Indicators on the chart', text: 'Overlay SMA and EMA, or add an RSI strip underneath. Stack as many as your plan allows.', ready: true, chips: ['SMA', 'EMA', 'RSI'], wide: false },
     { icon: 'WATCH', title: 'A watchlist that flashes', text: 'Keep your pairs in one list. Prices flash green or red as they tick, and one click opens the chart.', ready: true, chips: [] as string[], wide: false },
     { icon: 'SAVE', title: 'Pick up where you left off', text: 'Your symbol, timeframe, indicators and drawings are waiting the next time you sign in.', ready: true, chips: [] as string[], wide: false },
@@ -57,8 +57,8 @@ export class HomeComponent implements AfterViewInit, OnDestroy {
   readonly pipeline = ['Binance', 'Ingestor', 'Redis', 'Live gateway', 'Your browser'];
 
   readonly plans = [
-    { name: 'Free', price: '$0', note: '', rows: ['1 watchlist · 10 symbols', '1 saved layout', '5 drawings per symbol', 'Timeframes 1m – 1h', '3 live chart streams', '2 indicators per chart'] },
-    { name: 'Pro', price: '$5', note: 'Negotiable. Contact us.', rows: ['10 watchlists · 100 symbols each', 'Unlimited layouts', 'Unlimited drawings', 'All timeframes incl. 4h and 1s', '25 live chart streams', 'Unlimited indicators'] },
+    { name: 'Free', price: '$0', note: '', rows: ['1 watchlist · 10 symbols', '1 saved layout', '5 drawings per symbol', 'Timeframes 1m, 3m, 5m, 15m, 30m, 1h', '3 live chart streams', '2 indicators per chart'] },
+    { name: 'Pro', price: '$5', note: 'Negotiable. Contact us.', rows: ['10 watchlists · 100 symbols each', 'Unlimited layouts', 'Unlimited drawings', 'All timeframes incl. 2h, 4h and 1s', '25 live chart streams', 'Unlimited indicators'] },
   ];
 
   readonly honest = [

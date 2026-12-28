@@ -21,7 +21,7 @@ import { WorkspaceStore, diffDrawings } from '../core/workspace.store';
 import { IndicatorManager } from './indicators/indicator.manager';
 import { IndicatorSpec, IndicatorType, indicatorLabel, isValidSpec } from './indicators/indicators';
 
-const ALL_TFS: Timeframe[] = ['1m', '5m', '15m', '1h', '4h'];
+const ALL_TFS: Timeframe[] = ['1m', '3m', '5m', '15m', '30m', '1h', '2h', '4h'];
 const TOOLS: { id: DrawingTool; label: string; icon: string }[] = [
   { id: 'CURSOR', label: 'Cursor / select', icon: '⌖' },
   { id: 'HORIZONTAL_LINE', label: 'Horizontal line', icon: '―' },
